@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+supabase
+pydantic[email]
+pydantic-settings
+bcrypt
+python-multipart
+python-dotenv
+httpx
+edge-tts

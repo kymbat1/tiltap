@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TilTap Workspace (Панель Управления)</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/admin/style.css?v=3">
+    <!-- Ionicons -->
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+</head>
+<body>
+    
+    <!-- Animated Light Background -->
+    <div class="bg-shape shape-1"></div>
+    <div class="bg-shape shape-2"></div>
+
+    <!-- Login Screen -->
+    <div id="login-overlay" class="overlay active">
+        <div class="login-wrapper">
+            <div class="login-mascot-container">
+                <img src="/assets/mascot_waving.png" alt="Mascot Waving" class="login-mascot">
+            </div>
+            <div class="login-panel">
+                <img src="/assets/logo_text_tilio.png" alt="TilTap Logo" class="login-logo">
+                <p class="login-subtitle">Доступ в Панель Администратора</p>
+                
+                <div class="input-container">
+                    <ion-icon name="keypad-outline"></ion-icon>
+                    <input type="password" id="admin-pwd" placeholder="Введите пароль">
+                </div>
+                
+                <button class="btn-login" onclick="login()">
+                    Войти в портал <ion-icon name="arrow-forward"></ion-icon>
+                </button>
+                <div class="error-wrapper">
+                    <p id="login-error" class="error-text"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="dashboard-wrapper" style="display: none;">
+        
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="/assets/logo_text_tilio.png" alt="TilTap Logo" class="sidebar-logo">
+            </div>
+            
+            <nav class="nav-menu">
+                <p class="nav-label">ГЛАВНОЕ МЕНЮ</p>
+                <li class="nav-item active" onclick="switchTab('stats', this)">
+                    <div class="nav-icon"><ion-icon name="analytics"></ion-icon></div>
+                    <span>Аналитика</span>
+                </li>
+                <li class="nav-item" onclick="switchTab('users', this)">
+                    <div class="nav-icon"><ion-icon name="people"></ion-icon></div>
+                    <span>Ученики</span>
+                </li>
+                <li class="nav-item" onclick="switchTab('lessons', this)">
+                    <div class="nav-icon"><ion-icon name="library"></ion-icon></div>
+                    <span>Уроки</span>
+                </li>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="mascot-widget">
+                    <img src="/assets/mascot_pointing.png" alt="Mascot">
+                    <div class="mascot-bubble">
+                        <p>Всё работает отлично!</p>
+                    </div>
+                </div>
+                <li class="nav-item logout" onclick="logout()">
+                    <div class="nav-icon"><ion-icon name="log-out"></ion-icon></div>
+                    <span>Выход</span>
+                </li>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            
+            <!-- Dashboard Tab -->
+            <section id="stats-tab" class="tab-pane active fade-in">
+                <header class="page-header">
+                    <div class="header-text">
+                        <h1 class="page-title">Аналитика Платформы</h1>
+                        <p class="page-subtitle">Статистика прогресса студентов в реальном времени</p>
+                    </div>
+                    <button class="btn-icon" onclick="fetchStats()" title="Обновить">
+                        <ion-icon name="refresh"></ion-icon>
+                    </button>
+                </header>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon-wrapper blue-glow">
+                            <ion-icon name="people"></ion-icon>
+                        </div>
+                        <div class="stat-details">
+                            <p class="stat-label">Всего Учеников</p>
+                            <h3 id="stat-users" class="stat-value">0</h3>
+                        </div>
+                        <div class="stat-chart-mock"></div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon-wrapper green-glow">
+                            <ion-icon name="checkmark-done-circle"></ion-icon>
+                        </div>
+                        <div class="stat-details">
+                            <p class="stat-label">Пройдено Уроков</p>
+                            <h3 id="stat-completions" class="stat-value">0</h3>
+                        </div>
+                        <div class="stat-chart-mock"></div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon-wrapper purple-glow">
+                            <ion-icon name="ribbon"></ion-icon>
+                        </div>
+                        <div class="stat-details">
+                            <p class="stat-label">Общий Опыт (XP)</p>
+                            <h3 id="stat-xp" class="stat-value">0</h3>
+                        </div>
+                        <div class="stat-chart-mock"></div>
+                    </div>
+                </div>
+
+                <div class="welcome-banner">
+                    <div class="banner-content">
+                        <h2>Добро пожаловать в TilTap Workspace</h2>
+                        <p>Управляйте своими уроками, отслеживайте успехи студентов и помогайте приложению расти!</p>
+                    </div>
+                    <img src="/assets/mascot_waving.png" alt="Mascot" class="banner-mascot">
+                </div>
+            </section>
+
+            <!-- Users Management Tab -->
+            <section id="users-tab" class="tab-pane fade-in" style="display: none;">
+                <header class="page-header">
+                    <div class="header-text">
+                        <h1 class="page-title">Управление Учениками</h1>
+                        <p class="page-subtitle">Просмотр и удаление пользователей платформы</p>
+                    </div>
+                    <button class="btn-icon" onclick="fetchUsers()" title="Обновить список">
+                        <ion-icon name="refresh"></ion-icon>
+                    </button>
+                </header>
+                
+                <div class="table-card">
+                    <table class="premium-table">
+                        <thead>
+                            <tr>
+                                <th>Аватар</th>
+                                <th>Имя</th>
+                                <th>Email</th>
+                                <th>Опыт (XP)</th>
+                                <th>Ударный Режим</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-tbody">
+                            <!-- Injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Lessons Management Tab -->
+            <section id="lessons-tab" class="tab-pane fade-in" style="display: none;">
+                <header class="page-header">
+                    <div class="header-text">
+                        <h1 class="page-title">Управление Уроками</h1>
+                        <p class="page-subtitle">Добавляйте и редактируйте обучающий контент</p>
+                    </div>
+                    <button class="btn-primary" onclick="showAddLessonModal()">
+                        <ion-icon name="add-circle"></ion-icon> Создать Урок
+                    </button>
+                </header>
+                
+                <div class="table-card">
+                    <table class="premium-table">
+                        <thead>
+                            <tr>
+                                <th>Иконка</th>
+                                <th>ID Урока</th>
+                                <th>Название</th>
+                                <th>Уровень</th>
+                                <th>Категория</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lessons-tbody">
+                            <!-- Injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add Lesson Modal -->
+    <div id="lesson-modal" class="overlay">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <div class="modal-icon"><ion-icon name="book"></ion-icon></div>
+                    <h2>Редактор Уроков</h2>
+                </div>
+                <button class="close-btn" onclick="closeModal()">
+                    <ion-icon name="close"></ion-icon>
+                </button>
+            </div>
+            
+            <div class="modal-tabs">
+                <button class="modal-tab active" onclick="switchModalTab('content', event)">Контент</button>
+                <button class="modal-tab" onclick="switchModalTab('questions', event)">Вопросы</button>
+            </div>
+            
+            <form id="lesson-form" onsubmit="submitLesson(event)" class="modal-body">
+                <input type="hidden" id="l-mode" value="create">
+                
+                <!-- CONTENT TAB -->
+                <div id="tab-content" class="modal-tab-pane active">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>ID Урока (уникальный)</label>
+                            <input type="text" id="l-id" placeholder="напр. b1_4" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Название Урока</label>
+                            <input type="text" id="l-title" placeholder="Введите название" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Уровень</label>
+                            <div class="select-wrapper">
+                                <select id="l-level" required>
+                                    <option value="A1">A1 (Начинающий)</option>
+                                    <option value="A2">A2 (Элементарный)</option>
+                                    <option value="B1">B1 (Средний)</option>
+                                    <option value="B2">B2 (Выше среднего)</option>
+                                </select>
+                                <ion-icon name="chevron-down" class="select-icon"></ion-icon>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Категория</label>
+                            <input type="text" id="l-category" placeholder="напр. Грамматика" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Порядковый номер</label>
+                            <input type="number" id="l-position" placeholder="Позиция в списке" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Иконка</label>
+                            <input type="text" id="l-icon" placeholder="напр. star, book">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Описание</label>
+                        <textarea id="l-desc" rows="2" placeholder="Краткое описание урока..." required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Теория (можно HTML)</label>
+                        <textarea id="l-theory" rows="3" placeholder="<p>Текст теории...</p>"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Ссылка на Видео</label>
+                        <div class="input-container">
+                            <ion-icon name="logo-youtube"></ion-icon>
+                            <input type="url" id="l-video" placeholder="https://youtube.com/... (Необязательно)">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- QUESTIONS TAB -->
+                <div id="tab-questions" class="modal-tab-pane" style="display: none;">
+                    <div class="questions-header">
+                        <p class="questions-subtitle">Добавьте тесты для проверки знаний после теории.</p>
+                        <button type="button" class="btn-add-q" onclick="addQuestion()">
+                            <ion-icon name="add-circle"></ion-icon> Добавить вопрос
+                        </button>
+                    </div>
+                    <div id="questions-container">
+                        <!-- Questions injected here via JS -->
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn-cancel" onclick="closeModal()">Отмена</button>
+                    <button type="submit" class="btn-primary" id="save-lesson-btn">
+                        Опубликовать Урок
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/static/admin/script.js?v=3"></script>
+</body>
+</html>
